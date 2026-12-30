@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FileSure · Company Story</title>
+  <meta
+    name="description"
+    content="Turn raw MCA company filings into a clear, audited year-by-year story with automated data-quality checks."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <div class="brand-group">
+        <a href="#top" class="brand" aria-label="FileSure Company Story home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M5 3.5h10.5L20 8v12.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-16a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+              <path d="M8 13.5l2.5 2.5L16 10.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">FileSure</span>
+            <span class="brand-sub">Company Story</span>
+          </span>
+        </a>
+        <span class="header-divider" aria-hidden="true"></span>
+        <span class="header-company" id="header-company-name">Loading…</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="segmented segmented-sm" role="group" aria-label="Display currency unit">
+          <button type="button" class="seg-btn is-active" data-unit-mode="auto">Auto</button>
+          <button type="button" class="seg-btn" data-unit-mode="lakhs">₹ L</button>
+          <button type="button" class="seg-btn" data-unit-mode="crores">₹ Cr</button>
+        </div>
+
+        <button type="button" class="btn-health" id="btn-jump-issues" aria-label="Jump to data quality findings">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="header-issues-count">0 issues</span>
+        </button>
+
+        <button type="button" class="btn btn-primary btn-sm" id="btn-open-input">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Load JSON</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <!-- Dynamic application root -->
+    <div id="app-root" class="container app-root" aria-live="polite">
+      <div class="loading-shell">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Analyzing filings and building the company story…</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <p class="footer-note" id="footer-source-note">
+          Source filings loaded locally. Every figure is traced back to its original filing ID.
+        </p>
+        <p class="footer-disclaimer">
+          Built as a take-home submission inspired by <a href="https://filesure.in" target="_blank" rel="noopener noreferrer">filesure.in</a>. Inferred data corrections are clearly flagged and never overwrite raw filings.
+        </p>
+      </div>
+      <div class="footer-links">
+        <button type="button" class="link-btn" id="btn-open-pipeline">How the pipeline works</button>
+        <button type="button" class="link-btn" id="btn-reset-sample">Reset sample data</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Input / Edge-Case Testing Modal -->
+  <div class="modal-backdrop" id="input-modal" hidden role="dialog" aria-modal="true" aria-labelledby="input-modal-title">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="input-modal-title">Load or Test Filings JSON</h2>
+          <p class="modal-subtitle">Paste JSON, upload a <code>.json</code> file, or try built-in edge cases.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="input-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="preset-strip" aria-label="Test datasets">
+          <span class="preset-label">Quick test presets:</span>
+          <button type="button" class="chip-btn" data-preset="sample">Tarangini (Default)</button>
+          <button type="button" class="chip-btn" data-preset="empty">Empty input</button>
+          <button type="button" class="chip-btn" data-preset="invalid-json">Broken JSON</button>
+          <button type="button" class="chip-btn" data-preset="wrong-schema">Wrong schema</button>
+          <button type="button" class="chip-btn" data-preset="long">Very long (240 filings)</button>
+        </div>
+
+        <label class="dropzone" id="json-dropzone" for="json-file-input">
+          <input type="file" id="json-file-input" accept=".json,application/json" hidden />
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 16V4m0 0-4 4m4-4 4 4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div>
+            <strong>Drop a JSON file here</strong> or click to browse
+            <div class="dropzone-hint">Runs entirely in your browser — nothing is uploaded to a server.</div>
+          </div>
+        </label>
+
+        <div class="field-group">
+          <div class="field-label-row">
+            <label for="json-textarea">Raw JSON input</label>
+            <button type="button" class="link-btn" id="btn-format-json">Format JSON</button>
+          </div>
+          <textarea
+            id="json-textarea"
+            class="code-textarea"
+            spellcheck="false"
+            placeholder='{ "company": "Example Private Limited", "filings": [...] }'
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="input-modal">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btn-apply-json">Analyze filings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filing Detail Modal -->
+  <div class="modal-backdrop" id="detail-modal" hidden role="dialog" aria-modal="true" aria-labelledby="detail-modal-title">
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="detail-modal-title">Filing Details</h2>
+          <p class="modal-subtitle" id="detail-modal-subtitle">Raw source vs normalized view</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="detail-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="detail-modal-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="detail-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pipeline Architecture Modal -->
+  <div class="modal-backdrop" id="pipeline-modal" hidden role="dialog" aria-modal="true" aria-labelledby="pipeline-modal-title">
+    <div class="modal-panel modal-panel-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="pipeline-modal-title">How Your Filings Become a Story</h2>
+          <p class="modal-subtitle">Every record passes through a deterministic 6-stage pipeline in <code>js/data-pipeline.js</code>.</p>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="pipeline-modal" aria-label="Close modal">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <ol class="pipeline-steps">
+          <li>
+            <span class="step-num">1</span>
+            <div>
+              <h3>Validate Structure &amp; Guard Edge Cases</h3>
+              <p>Checks for empty input, invalid JSON, missing arrays, malformed rows, and very large filing lists (safe truncation / pagination so the UI stays responsive).</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <div>
+              <h3>Parse Dates &amp; Normalize Currency</h3>
+              <p>Explicitly parses both ISO (<code>YYYY-MM-DD</code>) and Indian (<code>DD/MM/YYYY</code>) date strings without browser ambiguity. Converts <code>rupees</code>, <code>lakhs</code>, and <code>crores</code> into exact INR values while retaining the original unit and raw value.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <div>
+              <h3>Deduplicate &amp; Resolve Revisions</h3>
+              <p>Removes exact duplicate records sharing the same filing ID and financial data (e.g. <code>S1081</code>). When multiple Accounts exist for one financial year (e.g. <code>S1166</code> → <code>S1171</code>), the revised/latest filing becomes authoritative and the delta is saved for audit.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">4</span>
+            <div>
+              <h3>Detect Scale &amp; Unit Anomalies</h3>
+              <p>Compares each year's revenue and profit margin against neighboring years. A ~100× shift whose profit margin still matches trend (e.g. <code>S1239</code>: 8.6% margin!) is flagged as a likely unit-label error. Readers can toggle corrected vs as-filed views anytime.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">5</span>
+            <div>
+              <h3>Check Chronology &amp; Timeline Gaps</h3>
+              <p>Flags impossible event sequences (like loan repaid before registered in <code>S1190</code> vs <code>S1102</code>), checks filing-ID sequence monotonicity to pinpoint the likely real window, and detects missing financial years (<code>FY 2020–21</code>) and missing annual returns without fabricating data.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-num">6</span>
+            <div>
+              <h3>Assemble the Human Story</h3>
+              <p>Maps null-FY events into Indian financial years (Apr–Mar), calculates growth, margins, and CAGR, builds the plain-English summary, year-by-year chapters, interactive SVG charts, and searchable audit ledger.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close-modal="pipeline-modal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Scripts (deferred, ordered) -->
+  <script src="js/sample-data.js"></script>
+  <script src="js/data-pipeline.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
